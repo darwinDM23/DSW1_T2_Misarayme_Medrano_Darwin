@@ -1,4 +1,4 @@
-﻿@model IEnumerable<DSW1_T2_Misarayme_Medrano_Darwin.Models.Vehiculo>
+﻿@model DSW1_T2_Misarayme_Medrano_Darwin.Models.VehiculoPaginado
 
 @{
     ViewData["Title"] = "Gestión de Vehículos";
@@ -26,17 +26,16 @@
         </div>
     }
 
-
     <div class="card mb-4">
         <div class="card-body">
-            <form asp-action="Buscar" method="get" class="row g-3 align-items-end">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
                 <div class="col-md-4">
                     <label class="form-label">Marca</label>
-                    <input type="text" name="marca" value="@ViewBag.MarcaBuscada" class="form-control" placeholder="Ej. Toyota" />
+                    <input type="text" name="marca" value="@Model.Marca" class="form-control" placeholder="Ej. Toyota" />
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Modelo</label>
-                    <input type="text" name="modelo" value="@ViewBag.ModeloBuscado" class="form-control" placeholder="Ej. Corolla" />
+                    <input type="text" name="modelo" value="@Model.Modelo" class="form-control" placeholder="Ej. Corolla" />
                 </div>
                 <div class="col-md-4">
                     <button type="submit" class="btn btn-outline-primary me-2">Buscar</button>
@@ -46,83 +45,121 @@
         </div>
     </div>
 
-   
-    <table class="table table-bordered table-hover align-middle">
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Placa</th>
-                <th>Marca</th>
-                <th>Modelo</th>
-                <th>Año</th>
-                <th>Precio (S/)</th>
-                <th>Estado</th>
-                <th class="text-center">Operaciones CRUD</th>
-                <th class="text-center">Flujo Reserva</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Any())
-            {
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
                 <tr>
-                    <td colspan="9" class="text-center text-muted">No se encontraron vehículos registrados.</td>
+                    <th>ID</th>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Año</th>
+                    <th>Precio (S/)</th>
+                    <th>Estado</th>
+                    <th class="text-center">Operaciones CRUD</th>
+                    <th class="text-center">Flujo Reserva</th>
                 </tr>
-            }
-            else
-            {
-                foreach (var item in Model)
+            </thead>
+            <tbody>
+                @if (!Model.Vehiculos.Any())
                 {
                     <tr>
-                        <td>@item.Id</td>
-                        <td><strong>@item.Placa</strong></td>
-                        <td>@item.Marca</td>
-                        <td>@item.Modelo</td>
-                        <td>@item.Anio</td>
-                        <td>@item.Precio.ToString("N2")</td>
-                        <td>
-                            @if (item.Estado == "Disponible")
-                            {
-                                <span class="badge bg-success">Disponible</span>
-                            }
-                            else if (item.Estado == "Reservado")
-                            {
-                                <span class="badge bg-warning text-dark">Reservado</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">Mantenimiento</span>
-                            }
-                        </td>
-                        <td class="text-center">
-                            <a asp-action="Detalle" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Detalle</a>
-                            <a asp-action="Editar" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
-                            <form asp-action="Eliminar" asp-route-id="@item.Id" method="post" class="d-inline"
-                                  onsubmit="return confirm('¿Está seguro de eliminar el vehículo @item.Placa?');">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                            </form>
-                        </td>
-                        <td class="text-center">
-                            @if (item.Estado == "Disponible")
-                            {
-                                <form asp-action="Reservar" asp-route-id="@item.Id" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-success">Reservar</button>
-                                </form>
-                            }
-                            else if (item.Estado == "Reservado")
-                            {
-                                <form asp-action="FinalizarReserva" asp-route-id="@item.Id" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-dark">Finalizar Reserva</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <span class="text-muted small">No disponible</span>
-                            }
-                        </td>
+                        <td colspan="9" class="text-center text-muted">No se encontraron vehículos registrados.</td>
                     </tr>
                 }
-            }
-        </tbody>
-    </table>
+                else
+                {
+                    foreach (var item in Model.Vehiculos)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td><strong>@item.Placa</strong></td>
+                            <td>@item.Marca</td>
+                            <td>@item.Modelo</td>
+                            <td>@item.Anio</td>
+                            <td>@item.Precio.ToString("N2")</td>
+                            <td>
+                                @if (item.Estado == "Disponible")
+                                {
+                                    <span class="badge bg-success">Disponible</span>
+                                }
+                                else if (item.Estado == "Reservado")
+                                {
+                                    <span class="badge bg-warning text-dark">Reservado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Mantenimiento</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Detalle" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Detalle</a>
+                                <a asp-action="Editar" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                                <form asp-action="Eliminar" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Está seguro de eliminar el vehículo @item.Placa?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                </form>
+                            </td>
+                            <td class="text-center">
+                                @if (item.Estado == "Disponible")
+                                {
+                                    <form asp-action="Reservar" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Reservar</button>
+                                    </form>
+                                }
+                                else if (item.Estado == "Reservado")
+                                {
+                                    <form asp-action="FinalizarReserva" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark">Finalizar Reserva</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">No disponible</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPaginas > 1)
+    {
+        <nav aria-label="Paginación de vehículos" class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="text-muted small">
+                Página @Model.PaginaActual de @Model.TotalPaginas (Total: @Model.TotalRegistros vehículos)
+            </span>
+            <ul class="pagination mb-0">
+                <li class="page-item @(Model.PaginaActual == 1 ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pagina="@(Model.PaginaActual - 1)"
+                       asp-route-marca="@Model.Marca"
+                       asp-route-modelo="@Model.Modelo">Anterior</a>
+                </li>
+
+                @for (int i = 1; i <= Model.TotalPaginas; i++)
+                {
+                    <li class="page-item @(i == Model.PaginaActual ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pagina="@i"
+                           asp-route-marca="@Model.Marca"
+                           asp-route-modelo="@Model.Modelo">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(Model.PaginaActual == Model.TotalPaginas ? "disabled" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pagina="@(Model.PaginaActual + 1)"
+                       asp-route-marca="@Model.Marca"
+                       asp-route-modelo="@Model.Modelo">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    }
 </div>

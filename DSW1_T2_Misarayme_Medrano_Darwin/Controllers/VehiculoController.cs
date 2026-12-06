@@ -13,29 +13,59 @@ namespace DSW1_T2_Misarayme_Medrano_Darwin.Controllers
             _repositorio = repositorio;
         }
 
-        // Método solicitado explícitamente en la Pregunta 1
+        
         [NonAction]
         public IEnumerable<Vehiculo> ListarVehiculos()
         {
             return _repositorio.ListarVehiculos();
         }
 
-        // PREGUNTA 1: Mostrar listado
+        //  Muestra listado 
         [HttpGet]
-        public IActionResult Index()
+        public IActionResult Index(string? marca, string? modelo, int pagina = 1)
         {
-            var vehiculos = ListarVehiculos();
-            return View(vehiculos);
+            const int tamanoPagina = 3;
+            if (pagina < 1) pagina = 1;
+
+            bool hayFiltro = !string.IsNullOrWhiteSpace(marca) || !string.IsNullOrWhiteSpace(modelo);
+
+            var listaCompleta = hayFiltro
+                ? _repositorio.BuscarVehiculos(marca ?? string.Empty, modelo ?? string.Empty).ToList()
+                : ListarVehiculos().ToList();
+
+            int totalRegistros = listaCompleta.Count;
+            int totalPaginas = Math.Max(1, (int)Math.Ceiling((double)totalRegistros / tamanoPagina));
+            if (pagina > totalPaginas) pagina = totalPaginas;
+
+            var vehiculosPagina = listaCompleta
+                .Skip((pagina - 1) * tamanoPagina)
+                .Take(tamanoPagina)
+                .ToList();
+
+            ViewBag.MarcaBuscada = marca ?? string.Empty;
+            ViewBag.ModeloBuscado = modelo ?? string.Empty;
+
+            var modeloVista = new VehiculoPaginado
+            {
+                Vehiculos = vehiculosPagina,
+                PaginaActual = pagina,
+                TotalPaginas = totalPaginas,
+                TotalRegistros = totalRegistros,
+                Marca = marca,
+                Modelo = modelo
+            };
+
+            return View(modeloVista);
         }
 
-        // PREGUNTA 1: Registrar vehículo (GET)
+        //  Registrar vehículo (GET)
         [HttpGet]
         public IActionResult Crear()
         {
             return View(new Vehiculo { Anio = DateTime.Now.Year, Estado = "Disponible" });
         }
 
-        // PREGUNTA 1: Registrar vehículo (POST)
+        // Registrar vehículo (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Crear(Vehiculo vehiculo)
@@ -50,7 +80,7 @@ namespace DSW1_T2_Misarayme_Medrano_Darwin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // PREGUNTA 1: Actualizar vehículo (GET)
+        // Actualizar vehículo (GET)
         [HttpGet]
         public IActionResult Editar(int id)
         {
@@ -63,7 +93,7 @@ namespace DSW1_T2_Misarayme_Medrano_Darwin.Controllers
             return View(vehiculo);
         }
 
-        // PREGUNTA 1: Actualizar vehículo (POST)
+        //  Actualiza vehículo (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Editar(Vehiculo vehiculo)
@@ -78,11 +108,7 @@ namespace DSW1_T2_Misarayme_Medrano_Darwin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-
-
-        // pregunta 1
-         
-
+        // Elimina vehículo
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Eliminar(int id)
@@ -99,19 +125,11 @@ namespace DSW1_T2_Misarayme_Medrano_Darwin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-       
-     
-
-        //pregunta 2
-      
-
+        // para el listado paginado
         [HttpGet]
-        public IActionResult Buscar(string marca = "", string modelo = "")
+        public IActionResult Buscar(string marca = "", string modelo = "", int pagina = 1)
         {
-            ViewBag.MarcaBuscada = marca;
-            ViewBag.ModeloBuscado = modelo;
-            var resultados = _repositorio.BuscarVehiculos(marca, modelo);
-            return View("Index", resultados);
+            return RedirectToAction(nameof(Index), new { marca, modelo, pagina });
         }
 
         [HttpGet]
