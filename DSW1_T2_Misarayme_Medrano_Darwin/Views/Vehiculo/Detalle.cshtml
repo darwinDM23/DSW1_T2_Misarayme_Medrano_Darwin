@@ -1,0 +1,56 @@
+﻿@model DSW1_T2_Misarayme_Medrano_Darwin.Models.Vehiculo
+
+@{
+    ViewData["Title"] = "Detalle del Vehículo";
+}
+
+<div class="container mt-4">
+    <h2>Detalle del Vehículo</h2>
+    <hr />
+    <div class="card col-md-6">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-4">ID</dt>
+                <dd class="col-sm-8">@Model.Id</dd>
+
+                <dt class="col-sm-4">Placa</dt>
+                <dd class="col-sm-8"><strong>@Model.Placa</strong></dd>
+
+                <dt class="col-sm-4">Marca</dt>
+                <dd class="col-sm-8">@Model.Marca</dd>
+
+                <dt class="col-sm-4">Modelo</dt>
+                <dd class="col-sm-8">@Model.Modelo</dd>
+
+                <dt class="col-sm-4">Año</dt>
+                <dd class="col-sm-8">@Model.Anio</dd>
+
+                <dt class="col-sm-4">Precio por Día</dt>
+                <dd class="col-sm-8">S/ @Model.Precio.ToString("N2")</dd>
+
+                <dt class="col-sm-4">Estado Actual</dt>
+                <dd class="col-sm-8">
+                    <span class="badge @(Model.Estado == "Disponible" ? "bg-success" : Model.Estado == "Reservado" ? "bg-warning text-dark" : "bg-secondary")">
+                        @Model.Estado
+                    </span>
+                </dd>
+            </dl>
+
+            <div class="mt-3">
+                @if (Model.Estado == "Disponible")
+                {
+                    <form asp-action="Reservar" asp-route-id="@Model.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-success">Reservar Vehículo</button>
+                    </form>
+                }
+                else if (Model.Estado == "Reservado")
+                {
+                    <form asp-action="FinalizarReserva" asp-route-id="@Model.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-dark">Finalizar Reserva (Devolver)</button>
+                    </form>
+                }
+                <a asp-action="Index" class="btn btn-secondary">Volver al Listado</a>
+            </div>
+        </div>
+    </div>
+</div>
